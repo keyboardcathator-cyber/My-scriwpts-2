@@ -1,0 +1,82 @@
+--// VexonHub Optimized (Static Key Version) \\--
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local StarterGui = game:GetService("StarterGui")
+
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+-- Configuration
+local STATIC_KEY = "Ringle" -- This is your set key
+local loaderUrl = "https://raw.githubusercontent.com/DiosDi/VexonHub/main/Loader-VexonHub"
+local keyFile = "VexonHub_Key.txt"
+
+-- Helper: Check if already keyed
+if isfile(keyFile) then
+    if readfile(keyFile) == STATIC_KEY then
+        loadstring(game:HttpGet(loaderUrl))()
+        return
+    end
+end
+
+-- Create UI
+local MainGui = Instance.new("ScreenGui")
+MainGui.Name = "VexonKeySystem"
+MainGui.Parent = PlayerGui
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 300, 0, 150)
+MainFrame.Position = UDim2.new(0.5, -150, 0.5, -75)
+MainFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+MainFrame.BorderSizePixel = 0
+MainFrame.Parent = MainGui
+
+local Corner = Instance.new("UICorner", MainFrame)
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.Text = "VexonHub | Enter Key"
+Title.TextColor3 = Color3.new(1, 1, 1)
+Title.BackgroundTransparency = 1
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 18
+Title.Parent = MainFrame
+
+local KeyInput = Instance.new("TextBox")
+KeyInput.Size = UDim2.new(0, 240, 0, 35)
+KeyInput.Position = UDim2.new(0.5, -120, 0.4, 0)
+KeyInput.PlaceholderText = "Key is in Discord..."
+KeyInput.Text = ""
+KeyInput.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+KeyInput.TextColor3 = Color3.new(1, 1, 1)
+KeyInput.Parent = MainFrame
+Instance.new("UICorner", KeyInput)
+
+local CheckBtn = Instance.new("TextButton")
+CheckBtn.Size = UDim2.new(0, 240, 0, 35)
+CheckBtn.Position = UDim2.new(0.5, -120, 0.7, 5)
+CheckBtn.Text = "Verify Key"
+CheckBtn.BackgroundColor3 = Color3.fromRGB(170, 0, 255)
+CheckBtn.TextColor3 = Color3.new(1, 1, 1)
+CheckBtn.Font = Enum.Font.GothamBold
+CheckBtn.Parent = MainFrame
+Instance.new("UICorner", CheckBtn)
+
+-- Functionality
+CheckBtn.MouseButton1Click:Connect(function()
+    if KeyInput.Text == STATIC_KEY then
+        writefile(keyFile, STATIC_KEY)
+        CheckBtn.Text = "Correct!"
+        CheckBtn.BackgroundColor3 = Color3.fromRGB(0, 200, 0)
+        task.wait(1)
+        MainGui:Destroy()
+        loadstring(game:HttpGet(loaderUrl))()
+    else
+        CheckBtn.Text = "Wrong Key!"
+        CheckBtn.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+        task.wait(2)
+        CheckBtn.Text = "Verify Key"
+        CheckBtn.BackgroundColor3 = Color3.fromRGB(170, 0, 255)
+    end
+end)
