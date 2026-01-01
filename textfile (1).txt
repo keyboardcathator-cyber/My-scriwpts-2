@@ -1,0 +1,123 @@
+--// VexonHub Premium Loader \\--
+-- Key: Raid
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local HttpService = game:GetService("HttpService")
+
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+-- Configuration
+local CONFIG = {
+    Key = "Raid",
+    FileName = "VexonHub_Auth.txt",
+    Loader = "https://raw.githubusercontent.com/DiosDi/VexonHub/main/Loader-VexonHub",
+    AccentColor = Color3.fromRGB(138, 43, 226), -- Royal Purple
+}
+
+-- Utility: Quick Notification
+local function notify(title, text)
+    game:GetService("StarterGui"):SetCore("SendNotification", {
+        Title = title;
+        Text = text;
+        Duration = 5;
+    })
+end
+
+-- Auto-Login Logic
+if isfile(CONFIG.FileName) then
+    if readfile(CONFIG.FileName) == CONFIG.Key then
+        notify("VexonHub", "Welcome back! Authenticating...")
+        loadstring(game:HttpGet(CONFIG.Loader))()
+        return
+    end
+end
+
+-- Create Modern UI
+local ScreenGui = Instance.new("ScreenGui", PlayerGui)
+ScreenGui.Name = "VexonUI"
+ScreenGui.ResetOnSpawn = false
+
+local Main = Instance.new("Frame", ScreenGui)
+Main.Size = UDim2.new(0, 320, 0, 180)
+Main.Position = UDim2.new(0.5, -160, 0.5, -90)
+Main.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+Main.BorderSizePixel = 0
+Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 8)
+
+-- Smooth Dragging Functionality
+local dragging, dragInput, dragStart, startPos
+Main.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true; dragStart = input.Position; startPos = Main.Position
+        input.Changed:Connect(function() if input.UserInputState == Enum.UserInputState.End then dragging = false end end)
+    end
+end)
+Main.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement then dragInput = input end
+end)
+UserInputService.InputChanged:Connect(function(input)
+    if input == dragInput and dragging then
+        local delta = input.Position - dragStart
+        Main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+
+-- Visual Components
+local Title = Instance.new("TextLabel", Main)
+Title.Size = UDim2.new(1, 0, 0, 45)
+Title.BackgroundTransparency = 1
+Title.Text = "VEXON HUB"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 20
+
+local KeyInput = Instance.new("TextBox", Main)
+KeyInput.Size = UDim2.new(0, 260, 0, 40)
+KeyInput.Position = UDim2.new(0.5, -130, 0.4, 0)
+KeyInput.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+KeyInput.PlaceholderText = "Enter Access Key..."
+KeyInput.Text = ""
+KeyInput.TextColor3 = Color3.new(1, 1, 1)
+KeyInput.Font = Enum.Font.GothamMedium
+KeyInput.TextSize = 14
+Instance.new("UICorner", KeyInput).CornerRadius = UDim.new(0, 6)
+
+local VerifyBtn = Instance.new("TextButton", Main)
+VerifyBtn.Size = UDim2.new(0, 260, 0, 40)
+VerifyBtn.Position = UDim2.new(0.5, -130, 0.7, 5)
+VerifyBtn.BackgroundColor3 = CONFIG.AccentColor
+VerifyBtn.Text = "VERIFY"
+VerifyBtn.TextColor3 = Color3.new(1, 1, 1)
+VerifyBtn.Font = Enum.Font.GothamBold
+VerifyBtn.TextSize = 14
+VerifyBtn.AutoButtonColor = false
+Instance.new("UICorner", VerifyBtn).CornerRadius = UDim.new(0, 6)
+
+-- Button Animations & Logic
+VerifyBtn.MouseEnter:Connect(function()
+    TweenService:Create(VerifyBtn, TweenInfo.new(0.2), {BackgroundColor3 = CONFIG.AccentColor:Lerp(Color3.new(1,1,1), 0.1)}):Play()
+end)
+VerifyBtn.MouseLeave:Connect(function()
+    TweenService:Create(VerifyBtn, TweenInfo.new(0.2), {BackgroundColor3 = CONFIG.AccentColor}):Play()
+end)
+
+VerifyBtn.MouseButton1Click:Connect(function()
+    if KeyInput.Text == CONFIG.Key then
+        VerifyBtn.Text = "ACCESS GRANTED"
+        VerifyBtn.BackgroundColor3 = Color3.fromRGB(46, 204, 113)
+        writefile(CONFIG.FileName, CONFIG.Key)
+        
+        task.wait(1)
+        ScreenGui:Destroy()
+        loadstring(game:HttpGet(CONFIG.Loader))()
+    else
+        VerifyBtn.Text = "INVALID KEY"
+        VerifyBtn.BackgroundColor3 = Color3.fromRGB(231, 76, 60)
+        task.wait(1.5)
+        VerifyBtn.Text = "VERIFY"
+        VerifyBtn.BackgroundColor3 = CONFIG.AccentColor
+    end
+end)
