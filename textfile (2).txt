@@ -1,0 +1,4 @@
+--// VexonHub Keyless Loader \\--
+
+-- This command pulls the main script directly, skipping the counter and GUI
+loadstring(game:HttpGet("https://raw.githubusercontent.com/DiosDi/VexonHub/main/Loader-VexonHub"))()
